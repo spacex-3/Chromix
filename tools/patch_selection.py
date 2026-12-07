@@ -169,7 +169,7 @@ def select(repo: Path, platform: str | None = None, *, src: Path | None = None,
                 or pins[prefix + "Version"] != platform_version):
             raise SelectionError("Chromium 154 core/platform pins do not match reviewed overrides")
         validate_overrides(repo)
-        if len(names) != 224 or not {"patches/" + name for name in OVERRIDES}.issubset(names):
+        if len(names) < 224 or not {"patches/" + name for name in OVERRIDES}.issubset(names):
             raise SelectionError("Chromium 154 requires the complete 224-patch base series")
         selected = [OVERRIDE_ROOT + "/" + Path(name).name if Path(name).name in OVERRIDES else name
                     for name in names]
@@ -183,7 +183,7 @@ def select(repo: Path, platform: str | None = None, *, src: Path | None = None,
                 or pins["UngoogledMacOSVersion"] != MACOS152_VERSION + "-1.1"):
             raise SelectionError("Chromium 152 macOS core/platform pins do not match reviewed overrides")
         validate_overrides(repo, MACOS152_OVERRIDE_ROOT, MACOS152_OVERRIDES, "152 macOS")
-        if len(names) != 224 or not {"patches/" + name for name in MACOS152_OVERRIDES}.issubset(names):
+        if len(names) < 224 or not {"patches/" + name for name in MACOS152_OVERRIDES}.issubset(names):
             raise SelectionError("Chromium 152 macOS requires the complete 224-patch base series")
         selected = [MACOS152_OVERRIDE_ROOT + "/" + Path(name).name
                     if Path(name).name in MACOS152_OVERRIDES else name for name in names]

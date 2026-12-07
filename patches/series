@@ -223,3 +223,4 @@ patches/0221-pixel-noise-shared-helper.patch
 patches/0222-canvas-readback-shared-noise.patch
 patches/0223-canvas-export-shared-noise.patch
 patches/0224-webgl-seeded-readback-noise.patch
+patches/0225-h2-session-window-size.patch
