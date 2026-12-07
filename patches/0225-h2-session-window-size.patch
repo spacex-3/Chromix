@@ -1,10 +1,7 @@
 diff --git a/net/http/http_network_session.cc b/net/http/http_network_session.cc
 --- a/net/http/http_network_session.cc
 +++ b/net/http/http_network_session.cc
-@@ -45,8 +45,15 @@
- namespace net {
- 
- // The maximum receive window sizes for HTTP/2 sessions and streams.
+@@ -48,1 +48,8 @@
 -const int32_t kSpdySessionMaxRecvWindowSize = 15 * 1024 * 1024;  // 15 MB
 +// Align the connection-level receive window with the byte-exact value
 +// emitted by stable Chrome builds: 0xEF0001 (15663105) instead of the
@@ -14,7 +11,3 @@ diff --git a/net/http/http_network_session.cc b/net/http/http_network_session.cc
 +// The stream window (SETTINGS_INITIAL_WINDOW_SIZE = 6291456) is already
 +// identical in stock Chromium and real Chrome; it stays unchanged.
 +const int32_t kSpdySessionMaxRecvWindowSize = 0xEF0001;  // 15663105
- const int32_t kSpdyStreamMaxRecvWindowSize = 6 * 1024 * 1024;    //  6 MB
- 
- // Value of SETTINGS_ENABLE_PUSH reflecting that server push is not supported.
- 
