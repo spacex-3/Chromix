@@ -174,3 +174,42 @@ def test_symlink_cannot_escape_source_copy(tmp_path):
             stack.verify(src, repo)
         except stack.arp.ApplyError as error:
             raise ValueError(str(error)) from error
+
+
+def test_zero_context_patch_roundtrip(tmp_path):
+    """Zero-context hunks (@@ -N,0 or @@ -N,1 +N,M @@) must verify cleanly.
+
+    GNU patch accepts them without --unidiff-zero; git apply requires it.
+    verify_patch_stack must pass --unidiff-zero so such patches are not
+    falsely rejected during the reverse or forward pass.
+    """
+    repo, src = tmp_path / 'repo', tmp_path / 'source'
+    (repo / 'patches').mkdir(parents=True)
+    src.mkdir()
+    (repo / 'patches/series').write_text('patches/0001-base.patch\npatches/0002-zero-ctx.patch\n', encoding='utf-8')
+    # Patch 0001: establish the file with one line of context around the target.
+    (repo / 'patches/0001-base.patch').write_text(
+        'diff --git a/net.cc b/net.cc\n'
+        'new file mode 100644\n'
+        '--- /dev/null\n'
+        '+++ b/net.cc\n'
+        '@@ -0,0 +1,3 @@\n'
+        '+// header\n'
+        '+const int kWindow = 100;\n'
+        '+// footer\n',
+        encoding='utf-8', newline='\n')
+    # Patch 0002: zero-context replacement (like our 0225 H2 window patch).
+    (repo / 'patches/0002-zero-ctx.patch').write_text(
+        'diff --git a/net.cc b/net.cc\n'
+        '--- a/net.cc\n'
+        '+++ b/net.cc\n'
+        '@@ -2,1 +2,1 @@\n'
+        '-const int kWindow = 100;\n'
+        '+const int kWindow = 200;\n',
+        encoding='utf-8', newline='\n')
+    # Source must be in the fully-patched state (both patches applied).
+    (src / 'net.cc').write_bytes(b'// header\nconst int kWindow = 200;\n// footer\n')
+    (src / '.chromix-source-ready').write_text('test', encoding='utf-8')
+    result = stack.verify(src, repo)
+    assert result['status'] == 'verified'
+    assert result['patch_count'] == 2

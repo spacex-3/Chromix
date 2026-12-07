@@ -73,7 +73,12 @@ def verify(src, repo, *, core=None, tooling=None, platform=None):
             for name, data, entries in sequence:
                 patch = root / 'current.patch'
                 patch.write_bytes(data)
-                args = [program, '-c', 'core.autocrlf=false', 'apply', '--no-index', '--whitespace=nowarn']
+                # --unidiff-zero is required for patches that carry zero
+                # context (e.g. hunk headers like "@@ -48,1 +48,8 @@"),
+                # which git otherwise refuses outright; it is a no-op for
+                # patches that do carry context.
+                args = [program, '-c', 'core.autocrlf=false', 'apply', '--no-index',
+                        '--whitespace=nowarn', '--unidiff-zero']
                 if reverse:
                     args.append('--reverse')
                 result = subprocess.run([*args, str(patch)], cwd=stage, env=env,
